@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- وسوم الميتا لتهيئة محركات البحث (SEO Meta Tags) -->
+    <title>أداة تنظيم البحث عن عمل</title>
+    <meta name="description" content="أداة مجانية واحترافية لتتبع طلبات التقديم على الوظائف، تنظيم مقابلات العمل، وحساب معدلات القبول والاستجابة بدقة وسهولة تامة في مكان واحد.">
+    <meta name="keywords" content="تتبع الوظائف, متتبع طلبات التوظيف, تنظيم السيرة الذاتية, مقابلات العمل, تنظيم البحث عن عمل, لوحة تحكم التوظيف">
+    <meta name="robots" content="index, follow">
+
+    <!-- استيراد خط Noto Kufi Arabic للواجهة بأكملها -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@100..900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #39b6ff; /* اللون الأزرق السماوي المعتمد */
+            --primary-hover: #009dfa;
+            --primary-light: rgba(57, 182, 255, 0.08);
+            --secondary-color: #1A202C;
+            --bg-color: #F4F7FC; /* واجهة فاتحة ومشرقة ومريحة جداً للعين */
+            --card-bg: #FFFFFF;
+            --text-color: #2D3748;
+            --text-muted: #718096;
+            --border-color: #EBF1F6;
+            --success-color: #38A169;
+            --warning-color: #DD6B20;
+            --error-color: #E53E3E;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.01);
+            --radius: 14px;
+            --font-family: 'Noto Kufi Arabic', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 30px 20px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        /* رأس الصفحة */
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #000000;
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        /* لوحة الإحصائيات الفورية */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--border-color);
+        }
+
+        .stat-card.primary { border-bottom-color: var(--primary-color); }
+        .stat-card.success { border-bottom-color: var(--success-color); }
+        .stat-card.warning { border-bottom-color: var(--warning-color); }
+        .stat-card.error { border-bottom-color: var(--error-color); }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        /* شريط التصفية والبحث والإضافة */
+        .toolbar {
+            display: flex;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm);
+            gap: 15px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            flex-grow: 1;
+        }
+
+        .search-input {
+            min-width: 200px;
+            max-width: 300px;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 13.5px;
+        }
+
+        .select-filter {
+            padding: 10px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 13.5px;
+            background-color: #FFFFFF;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: #FFFFFF;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 4px 12px rgba(57, 182, 255, 0.25);
+        }
+
+        .btn-outline {
+            background: none;
+            border: 1.5px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-color);
+            color: var(--secondary-color);
+        }
+
+        /* قائمة الكروت لطلبات التقديم */
+        .apps-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .app-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+
+        .app-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .app-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .app-job-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #000000;
+        }
+
+        .app-company {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* بادج الحالات */
+        .badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* ألوان البادجات المتوافقة مع الحالات */
+        .badge-submitted { background-color: #EDF2F7; color: #4A5568; }
+        .badge-review { background-color: #EBF8FF; color: #2B6CB0; }
+        .badge-interview_invited { background-color: #FEFCBF; color: #B7791F; }
+        .badge-interviews { background-color: #FEEBC8; color: #C05621; }
+        .badge-job_offer { background-color: #EBF8FF; color: #3182CE; border: 1px dashed var(--primary-color); }
+        .badge-offer_accepted { background-color: #C6F6D5; color: #22543D; }
+        .badge-rejected { background-color: #FED7D7; color: #9B2C2C; }
+        .badge-withdrawn { background-color: #E2E8F0; color: #718096; }
+
+        .app-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            background-color: #FAFBFD;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .detail-value {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-icon {
+            height: 16px;
+            width: auto;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        /* الملاحظات وتوسعة المقابلة */
+        .app-notes-section {
+            border-top: 1px dashed var(--border-color);
+            padding-top: 15px;
+            margin-top: 5px;
+        }
+
+        .notes-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .notes-content {
+            font-size: 13px;
+            color: var(--text-color);
+            background-color: #FFFDF5;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-right: 3px solid #F6E05E;
+            white-space: pre-line;
+        }
+
+        .app-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .btn-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .btn-action.edit:hover { background-color: #EBF8FF; }
+        .btn-action.delete:hover { background-color: #FED7D7; }
+
+
+        /* ========================================== */
+        /* تصميم الـ POPUP (MODAL) الفاخر والمنسق بالكامل */
+        /* ========================================== */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 32, 44, 0.45);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 680px; /* زيادة مساحة العرض للمظهر المريح */
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            animation: modalSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1.5px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #FAFBFD;
+            border-top-left-radius: var(--radius);
+            border-top-right-radius: var(--radius);
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--secondary-color);
+        }
+
+        /* زر الإغلاق الدائري العصري */
+        .modal-close {
+            background-color: #EDF2F7;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            background-color: var(--error-color);
+            color: #FFFFFF;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        /* تنسيق هيكل الحقول بدقة */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px; /* تباعد ثابت بين الملصق والحقل */
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1.5fr; /* تقسيم الأعمدة بالتساوي */
+            gap: 20px; /* تباعد عرضي كافٍ */
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-color);
+            margin-bottom: 0; /* تحكم تام بواسطة gap */
+        }
+
+        /* تنسيق شامل وموحد لكل أنواع الحقول */
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100% !important; /* ملء المساحة بالكامل لإنهاء التشوه */
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            background-color: #FFFFFF;
+            font-size: 14px;
+            color: var(--text-color);
+            outline: none;
+            transition: all 0.25s ease;
+            box-sizing: border-box; /* لضمان عدم خروج الحواف عن الإطار */
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(57, 182, 255, 0.15);
+        }
+
+        /* تجميل أزرار الاختيار (سعودي / غير سعودي) داخل البوب آب */
+        .radio-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 0px;
+        }
+
+        .radio-label {
+            padding: 11px;
+            font-size: 13px;
+        }
+
+        /* تذييل البوب آب */
+        .modal-footer {
+            padding: 18px 25px;
+            border-top: 1.5px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background-color: #FAFBFD;
+            border-bottom-left-radius: var(--radius);
+            border-bottom-right-radius: var(--radius);
+        }
+
+        /* كارت عدم وجود نتائج */
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            background-color: var(--card-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- رأس الصفحة -->
+    <div class="header">
+        <h1>أداة تنظيم البحث عن عمل</h1>
+        <p>نظّم ورتّب رحلتك المهنية بمتابعة طلبات التقديم والمقابلات في مكان واحد آمن وخاص بك تماماً</p>
+    </div>
+
+    <!-- لوحة الإحصائيات الفورية -->
+    <div class="stats-grid">
+        <div class="stat-card primary">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">إجمالي الطلبات</div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-value" id="stat-interviews">0</div>
+            <div class="stat-label">دعوات المقابلات</div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-value" id="stat-offers">0</div>
+            <div class="stat-label">العروض المستلمة</div>
+        </div>
+        <div class="stat-card error">
+            <div class="stat-value" id="stat-response-rate">0%</div>
+            <div class="stat-label">معدل الاستجابة والتقدم</div>
+        </div>
+    </div>
+
+    <!-- شريط التصفية والبحث والإضافة -->
+    <div class="toolbar">
+        <div class="filter-group">
+            <input type="text" id="search-bar" class="search-input" placeholder="ابحث باسم الوظيفة أو الشركة..." oninput="renderApplications();">
+            <select id="status-filter" class="select-filter" onchange="renderApplications();">
+                <option value="all">كل الحالات</option>
+                <option value="submitted">تقديم مرسل</option>
+                <option value="under_review">قيد المراجعة</option>
+                <option value="interview_invited">تمت الدعوة لمقابلة</option>
+                <option value="interviews">جولات المقابلات</option>
+                <option value="job_offer">عرض وظيفي</option>
+                <option value="offer_accepted">تم قبول العرض</option>
+                <option value="rejected">تم رفض الطلب</option>
+                <option value="withdrawn">تم سحب الطلب</option>
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-outline" onclick="exportToCSV();">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                تصدير Excel
+            </button>
+            <button class="btn" onclick="openModal();">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                إضافة طلب جديد
+            </button>
+        </div>
+    </div>
+
+    <!-- قائمة عرض طلبات التوظيف -->
+    <div class="apps-list" id="apps-container">
+        <!-- يتم توليد الطلبات ديناميكياً بواسطة جافا سكريبت -->
+    </div>
+
+</div>
+
+<!-- صندوق الإضافة والتعديل المنبثق (Modal) المحدث كلياً -->
+<div class="modal" id="app-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modal-heading">إضافة طلب تقديم جديد</h3>
+            <button class="modal-close" onclick="closeModal();">&times;</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-index">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="form-job-title">المسمى الوظيفي *</label>
+                    <input type="text" id="form-job-title" placeholder="مثال: مدير مشاريع، مطور ويب">
+                </div>
+                <div class="form-group">
+                    <label for="form-company">اسم الشركة أو المنشأة *</label>
+                    <input type="text" id="form-company" placeholder="مثال: شركة علم، نيوم">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="form-date">تاريخ التقديم *</label>
+                    <input type="date" id="form-date">
+                </div>
+                <div class="form-group">
+                    <label for="form-link">رابط الوظيفة / الإعلان</label>
+                    <input type="text" id="form-link" placeholder="رابط مباشر للوظيفة">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="form-source">قناة التقديم</label>
+                    <select id="form-source">
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="Direct">موقع الشركة المباشر</option>
+                        <option value="Jadarat">جدارت (منصة التوظيف الوطنية)</option>
+                        <option value="Bayt">بيت.كوم</option>
+                        <option value="Referral">توصية شخصية (Referral)</option>
+                        <option value="Other">أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="form-salary">الراتب المتوقع (شهرياً)</label>
+                    <input type="number" id="form-salary" placeholder="مثال: 12000">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="form-status">حالة الطلب الحالية</label>
+                    <select id="form-status">
+                        <option value="submitted">تقديم مرسل</option>
+                        <option value="under_review">قيد المراجعة</option>
+                        <option value="interview_invited">تمت الدعوة لمقابلة</option>
+                        <option value="interviews">جولات المقابلات</option>
+                        <option value="job_offer">عرض وظيفي</option>
+                        <option value="offer_accepted">تم قبول العرض</option>
+                        <option value="rejected">تم رفض الطلب</option>
+                        <option value="withdrawn">تم سحب الطلب</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="form-followup">تاريخ المقابلة / المتابعة القادمة</label>
+                    <input type="date" id="form-followup">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="form-notes">ملاحظات وذاكرة المقابلة (أسئلة هامة، انطباعات، تجهيزات)</label>
+                <textarea id="form-notes" rows="4" placeholder="دوّن هنا تفاصيل المقابلات أو تفاصيل التواصل الخاصة بالوظيفة..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal();">إلغاء</button>
+            <button class="btn" onclick="saveApplication();">حفظ الطلب</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // تهيئة مصفوفة طلبات التوظيف بالتحميل من التخزين المحلي للمتصفح
+    let applications = JSON.parse(localStorage.getItem('job_applications')) || [];
+
+    // قاموس نصوص الحالات ومسمياتها باللغة العربية
+    const statusLabels = {
+        submitted: 'تقديم مرسل',
+        under_review: 'قيد المراجعة',
+        interview_invited: 'تمت الدعوة لمقابلة',
+        interviews: 'جولات المقابلات',
+        job_offer: 'عرض وظيفي',
+        offer_accepted: 'تم قبول العرض',
+        rejected: 'تم رفض الطلب',
+        withdrawn: 'تم سحب الطلب'
+    };
+
+    // فتح الـ Modal وتعبئة البيانات عند التعديل
+    function openModal(index = null) {
+        const modal = document.getElementById('app-modal');
+        const heading = document.getElementById('modal-heading');
+        
+        // ضبط تاريخ التقديم التلقائي لليوم الحالي
+        document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+        
+        if (index !== null) {
+            heading.innerText = "تعديل بيانات طلب التوظيف";
+            const app = applications[index];
+            document.getElementById('edit-index').value = index;
+            document.getElementById('form-job-title').value = app.jobTitle;
+            document.getElementById('form-company').value = app.company;
+            document.getElementById('form-date').value = app.date;
+            document.getElementById('form-link').value = app.link || '';
+            document.getElementById('form-source').value = app.source;
+            document.getElementById('form-salary').value = app.salary || '';
+            document.getElementById('form-status').value = app.status;
+            document.getElementById('form-followup').value = app.followUp || '';
+            document.getElementById('form-notes').value = app.notes || '';
+        } else {
+            heading.innerText = "إضافة طلب تقديم جديد";
+            document.getElementById('edit-index').value = '';
+            document.getElementById('form-job-title').value = '';
+            document.getElementById('form-company').value = '';
+            document.getElementById('form-link').value = '';
+            document.getElementById('form-source').value = 'LinkedIn';
+            document.getElementById('form-salary').value = '';
+            document.getElementById('form-status').value = 'submitted';
+            document.getElementById('form-followup').value = '';
+            document.getElementById('form-notes').value = '';
+        }
+        
+        modal.classList.add('active');
+    }
+
+    // إغلاق الـ Modal
+    function closeModal() {
+        document.getElementById('app-modal').classList.remove('active');
+    }
+
+    // حفظ الطلب (سواء إضافة جديدة أو تعديل لطلب موجود)
+    function saveApplication() {
+        const jobTitle = document.getElementById('form-job-title').value.trim();
+        const company = document.getElementById('form-company').value.trim();
+        const date = document.getElementById('form-date').value;
+        const link = document.getElementById('form-link').value.trim();
+        const source = document.getElementById('form-source').value;
+        const salary = document.getElementById('form-salary').value;
+        const status = document.getElementById('form-status').value;
+        const followUp = document.getElementById('form-followup').value;
+        const notes = document.getElementById('form-notes').value.trim();
+
+        // التحقق من صحة المدخلات المطلوبة
+        if (!jobTitle || !company || !date) {
+            alert('فضلاً قم بتعبئة جميع الحقول المطلوبة الأساسية (المسمى الوظيفي، الشركة، والتاريخ).');
+            return;
+        }
+
+        const appData = { jobTitle, company, date, link, source, salary, status, followUp, notes };
+        const editIndex = document.getElementById('edit-index').value;
+
+        if (editIndex !== '') {
+            applications[editIndex] = appData;
+        } else {
+            applications.push(appData);
+        }
+
+        // حفظ وتحديث لوحة العرض
+        localStorage.setItem('job_applications', JSON.stringify(applications));
+        closeModal();
+        renderApplications();
+    }
+
+    // حذف الطلب
+    function deleteApplication(index) {
+        if (confirm('هل أنت متأكد من رغبتك في حذف طلب التقديم هذا نهائياً من متصفحك؟')) {
+            applications.splice(index, 1);
+            localStorage.setItem('job_applications', JSON.stringify(applications));
+            renderApplications();
+        }
+    }
+
+    // حساب الإحصائيات الفورية وتحديث لوحة العدادات
+    function updateStats() {
+        const total = applications.length;
+        const interviews = applications.filter(app => app.status === 'interview_invited' || app.status === 'interviews').length;
+        const offers = applications.filter(app => app.status === 'job_offer' || app.status === 'offer_accepted').length;
+        
+        // حساب معدل الاستجابة والتقدم (نسبة الملفات التي تقدمت لحالة قيد المراجعة أو المقابلات أو العروض من المجموع)
+        const activeOrAdvanced = applications.filter(app => app.status !== 'submitted' && app.status !== 'withdrawn').length;
+        const responseRate = total > 0 ? Math.round((activeOrAdvanced / total) * 100) : 0;
+
+        document.getElementById('stat-total').innerText = total;
+        document.getElementById('stat-interviews').innerText = interviews;
+        document.getElementById('stat-offers').innerText = offers;
+        document.getElementById('stat-response-rate').innerText = `${responseRate}%`;
+    }
+
+    // تصفية وعرض طلبات التوظيف في الصفحة
+    function renderApplications() {
+        updateStats();
+
+        const searchQuery = document.getElementById('search-bar').value.toLowerCase().trim();
+        const statusFilter = document.getElementById('status-filter').value;
+        const container = document.getElementById('apps-container');
+        container.innerHTML = '';
+
+        // ترتيب الطلبات من الأحدث تقديماً للأقدم
+        const filteredApps = applications.map((app, index) => ({ ...app, originalIndex: index }))
+            .filter(app => {
+                const matchesSearch = app.jobTitle.toLowerCase().includes(searchQuery) || app.company.toLowerCase().includes(searchQuery);
+                const matchesStatus = statusFilter === 'all' || app.status === statusFilter;
+                return matchesSearch && matchesStatus;
+            })
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        if (filteredApps.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <span class="empty-icon">📂</span>
+                    <h3>لم يتم العثور على أي طلبات توظيف</h3>
+                    <p style="font-size: 13.5px; margin-top: 5px;">ابدأ بإضافة أولى طلبات التقديم الخاصة بك عبر زر إضافة طلب جديد الموضح بالأعلى.</p>
+                </div>
+            `;
+            return;
+        }
+
+        filteredApps.forEach(app => {
+            const hasSalary = app.salary && app.salary > 0;
+            const salaryHtml = hasSalary ? `
+                <div class="detail-item">
+                    <span class="detail-label">الراتب المتوقع:</span>
+                    <span class="detail-value">
+                        ${parseFloat(app.salary).toLocaleString()}
+                        <img src="https://imgur.com/uDd2io3.png" class="currency-icon" alt="ريال">
+                    </span>
+                </div>
+            ` : '';
+
+            const linkHtml = app.link ? `
+                <div class="detail-item">
+                    <span class="detail-label">رابط التقديم:</span>
+                    <span class="detail-value"><a href="${app.link}" target="_blank" style="color: var(--primary-hover); text-decoration: none; font-weight: 800;">زيارة الرابط</a></span>
+                </div>
+            ` : '';
+
+            const followUpHtml = app.followUp ? `
+                <div class="detail-item">
+                    <span class="detail-label">المتابعة القادمة:</span>
+                    <span class="detail-value" style="color: var(--warning-color);">${app.followUp}</span>
+                </div>
+            ` : '';
+
+            const notesHtml = app.notes ? `
+                <div class="app-notes-section">
+                    <div class="notes-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DD6B20" stroke-width="3"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        مذكرات وتفاصيل التقديم والمقابلات:
+                    </div>
+                    <div class="notes-content">${app.notes}</div>
+                </div>
+            ` : '';
+
+            const itemCard = document.createElement('div');
+            itemCard.className = 'app-item';
+            itemCard.innerHTML = `
+                <div class="app-header">
+                    <div class="app-title-group">
+                        <h3 class="app-job-title">${app.jobTitle}</h3>
+                        <span class="app-company">${app.company}</span>
+                    </div>
+                    <span class="badge badge-${app.status}">${statusLabels[app.status]}</span>
+                </div>
+
+                <div class="app-details">
+                    <div class="detail-item">
+                        <span class="detail-label">تاريخ التقديم:</span>
+                        <span class="detail-value">${app.date}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">قناة التقديم:</span>
+                        <span class="detail-value">${app.source}</span>
+                    </div>
+                    ${salaryHtml}
+                    ${linkHtml}
+                    ${followUpHtml}
+                </div>
+
+                ${notesHtml}
+
+                <div class="app-actions">
+                    <button class="btn-action edit" onclick="openModal(${app.originalIndex});" title="تعديل">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B6CB0" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    </button>
+                    <button class="btn-action delete" onclick="deleteApplication(${app.originalIndex});" title="حذف">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9B2C2C" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                    </button>
+                </div>
+            `;
+            container.appendChild(itemCard);
+        });
+    }
+
+    // تصدير البيانات إلى تنسيق Excel CSV بشكل آمن وصديق للعربية
+    function exportToCSV() {
+        if (applications.length === 0) {
+            alert('لا توجد بيانات متاحة لتصديرها حالياً.');
+            return;
+        }
+
+        let csvContent = "";
+        
+        // إعداد العناوين (Headers)
+        const headers = ["المسمى الوظيفي", "الشركة", "تاريخ التقديم", "الحالة", "الراتب المتوقع", "قناة التقديم", "رابط الوظيفة", "تاريخ المتابعة", "ملاحظات"];
+        csvContent += headers.join(",") + "\n";
+
+        applications.forEach(app => {
+            const row = [
+                `"${app.jobTitle.replace(/"/g, '""')}"`,
+                `"${app.company.replace(/"/g, '""')}"`,
+                app.date,
+                statusLabels[app.status] || app.status,
+                app.salary || "N/A",
+                app.source,
+                `"${(app.link || "").replace(/"/g, '""')}"`,
+                app.followUp || "N/A",
+                `"${(app.notes || "").replace(/"/g, '""')}"`
+            ];
+            csvContent += row.join(",") + "\n";
+        });
+
+        // إضافة ترميز UTF-8 BOM لتمكين Excel من قراءة الحروف العربية بدقة متناهية
+        const blob = new Blob(["\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", `تتبع_طلبات_التوظيف_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // التحميل الأولي للبيانات عند بدء فتح الصفحة
+    window.onload = function() {
+        renderApplications();
+    };
+</script>
+
+</body>
+</html>
